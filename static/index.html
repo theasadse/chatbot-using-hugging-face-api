@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek & Hugging Face Chatbot</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for premium modern UI iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for beautiful code syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Style stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background decorative elements for futuristic feel -->
+        <div class="glow-bg-1"></div>
+        <div class="glow-bg-2"></div>
+
+        <!-- Sidebar panel -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i data-lucide="bot" class="icon-pulse"></i>
+                    </div>
+                    <span class="logo-text">DeepSeek <span class="gradient-text">Pro</span></span>
+                </div>
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i data-lucide="plus"></i>
+                    <span>New Chat</span>
+                </button>
+            </div>
+            
+            <div class="chat-history" id="chat-history-list">
+                <!-- Dynamically populated chats -->
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-action-btn" id="open-settings-btn-sidebar">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-container">
+            <!-- Header -->
+            <header class="chat-header">
+                <div class="header-info">
+                    <button class="menu-toggle-btn" id="menu-toggle-btn">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="active-model-indicator">
+                        <span class="pulse-dot"></span>
+                        <span class="model-badge-text" id="header-model-badge">deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="open-settings-btn" title="Model & Token Settings">
+                        <i data-lucide="sliders"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Message list -->
+            <div class="messages-viewport" id="messages-viewport">
+                <!-- Welcome/Landing State -->
+                <div class="welcome-container" id="welcome-container">
+                    <div class="welcome-icon">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <h1>How can I assist you today?</h1>
+                    <p class="subtitle">Experience the power of DeepSeek reasoning models and other Hugging Face models via Serverless Inference API.</p>
+                    
+                    <div class="welcome-suggestions">
+                        <div class="suggestion-card" data-prompt="Who are you? Write a brief summary of your model origin.">
+                            <i data-lucide="user"></i>
+                            <h4>Who are you?</h4>
+                            <p>Ask the model to introduce itself</p>
+                        </div>
+                        <div class="suggestion-card" data-prompt="Write a Python script to fetch and display cryptocurrency prices using a public API.">
+                            <i data-lucide="code-xml"></i>
+                            <h4>Write Python Script</h4>
+                            <p>Generate clean, modular code with comments</p>
+                        </div>
+                        <div class="suggestion-card" data-prompt="Explain quantum computing in simple terms suitable for a 10-year-old.">
+                            <i data-lucide="help-circle"></i>
+                            <h4>Explain Quantum Physics</h4>
+                            <p>Break down complex topics into analogies</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Dynamic chat messages go here -->
+                </div>
+            </div>
+
+            <!-- Chat input area -->
+            <footer class="chat-input-area">
+                <form class="input-form" id="chat-form">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="user-input" 
+                            placeholder="Ask me anything... (Press Shift+Enter for new line)"
+                            rows="1"
+                        ></textarea>
+                        <button type="submit" class="send-btn" id="send-button" disabled>
+                            <i data-lucide="arrow-up"></i>
+                        </button>
+                    </div>
+                </form>
+                <div class="input-footer-info">
+                    <span>Queries routed securely via FastAPI proxy. Make sure you set your HF Token in Settings.</span>
+                </div>
+            </footer>
+        </main>
+
+        <!-- Settings drawer/modal -->
+        <div class="settings-backdrop" id="settings-backdrop"></div>
+        <div class="settings-drawer" id="settings-drawer">
+            <div class="settings-header">
+                <h3>System Settings</h3>
+                <button class="close-btn" id="close-settings-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="settings-body">
+                <div class="settings-group">
+                    <label for="hf-token-input">Hugging Face API Token</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="hf-token-input" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                        <button type="button" class="toggle-password" id="toggle-token-visibility">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <p class="help-text">Tokens are kept in browser local storage and never stored on the server.</p>
+                </div>
+
+                <div class="settings-group">
+                    <label for="model-select">Select Chat Model</label>
+                    <select id="model-select">
+                        <option value="deepseek-ai/DeepSeek-V4-Pro">deepseek-ai/DeepSeek-V4-Pro (Target)</option>
+                        <option value="deepseek-ai/DeepSeek-R1">deepseek-ai/DeepSeek-R1 (Reasoning)</option>
+                        <option value="deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B" selected>deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B (Fast)</option>
+                        <option value="meta-llama/Llama-3.3-70B-Instruct">meta-llama/Llama-3.3-70B-Instruct (Balanced)</option>
+                        <option value="Qwen/Qwen2.5-Coder-32B-Instruct">Qwen/Qwen2.5-Coder-32B-Instruct (Coding)</option>
+                        <option value="custom">-- Custom Hugging Face Model --</option>
+                    </select>
+                </div>
+
+                <div class="settings-group hidden" id="custom-model-group">
+                    <label for="custom-model-input">Custom Model Repo ID</label>
+                    <input type="text" id="custom-model-input" placeholder="e.g. deepseek-ai/DeepSeek-R1-Distill-Qwen-32B">
+                </div>
+
+                <div class="settings-group-row">
+                    <div class="settings-group">
+                        <label for="temp-slider">Temperature: <span id="temp-val">0.7</span></label>
+                        <input type="range" id="temp-slider" min="0" max="1.5" step="0.1" value="0.7">
+                    </div>
+                </div>
+
+                <button class="save-settings-btn" id="save-settings-btn">Save Configurations</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script loading -->
+    <script src="/static/script.js?v=2"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
