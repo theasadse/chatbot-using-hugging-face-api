@@ -1,174 +1,106 @@
-# Chatbot using Hugging Face API
+# Chatbot using Hugging Face API (Split Monorepo)
 
-This is a simple chatbot application that uses Hugging Face's Inference API to generate responses. It features a modern UI with **Sidebar Menu**, **Markdown Support**, and **Typing Animation**.
+This is a premium, modern AI chatbot application. The codebase has been refactored into a professional monorepo setup:
+1. **`backend/`**: A headless FastAPI API gateway that proxies chat completion streams from Hugging Face Inference.
+2. **`frontend/`**: A modern Next.js 16 (App Router) client built with React 19, TypeScript, and Vanilla CSS (featuring dynamic backdrop glows, glassmorphism, responsive drawers, and syntax-highlighted code block rendering).
 
-## Features
-- User-friendly chat interface
-- Real-time responses from Hugging Face models
-- Markdown rendering (bold, italic, lists, links, code blocks)
-- Typing animation for natural responses
-- Dark mode support
-- Responsive design for mobile and desktop
-- Error handling and loading states
+---
 
-## Installation
+## Folder Structure
+
+```
+chatbot-using-hugging-face-api/
+├── backend/
+│   ├── main.py              # FastAPI app (routes /api/chat text/event-stream)
+│   ├── requirements.txt     # Python backend dependencies
+│   ├── .env                 # API keys (HF_TOKEN)
+│   └── .env.example         # Template for environment keys
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── globals.css  # Premium glassmorphism dark-mode styles
+│   │   │   ├── layout.tsx   # Font optimizers and metadata
+│   │   │   └── page.tsx     # Chat state, streaming, and localStorage synchronization
+│   │   ├── components/
+│   │   │   ├── ChatArea.tsx # Chat viewport, suggestions, text streams
+│   │   │   ├── Sidebar.tsx  # Conversation session history
+│   │   │   └── SettingsDrawer.tsx # Options for models, tokens, and temperature
+│   │   ├── types/
+│   │   │   └── index.ts     # TypeScript type interfaces
+│   │   └── utils/
+│   │       └── markdown.ts  # Configured marked.js & highlight.js parser
+│   ├── next.config.ts       # Next.js configurations & API proxy rewrites
+│   ├── package.json         # Node.js frontend dependencies
+│   └── tsconfig.json        # TypeScript compile targets
+└── README.md                # General guidance
+```
+
+---
+
+## Installation & Running
 
 ### Prerequisites
-- Python 3.7+
-- Hugging Face API Token (Get one from [huggingface.co](https://huggingface.co/))  
+- **Python 3.8+**
+- **Node.js 18+**
+- A **Hugging Face API Token** (Get one from [huggingface.co](https://huggingface.co/))
 
-### Setup
+---
 
-1. **Clone the repository**
+### 1. Backend Setup (FastAPI)
+
+1. Open your terminal and navigate to the backend folder:
    ```bash
-   git clone https://github.com/your-username/chatbot-using-hugging-face-api.git
-   cd chatbot-using-hugging-face-api
+   cd backend
    ```
 
-2. **Install dependencies**
+2. Create a virtual environment and activate it:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate  # On Windows, use `.venv\Scripts\activate`
+   ```
+
+3. Install the dependencies:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Create a .env file**
-   Copy the `.env.example` file to `.env` and add your Hugging Face token:
+4. Create a `.env` file from the example:
    ```bash
    cp .env.example .env
    ```
+   Add your Hugging Face Token to the `HF_TOKEN` key in `.env`.
 
-   Open `.env` and add your token:
-   ```env
-   HUGGINGFACE_API_TOKEN=your_huggingface_token_here
+5. Run the FastAPI development server:
+   ```bash
+   uvicorn main:app --reload --port 8000
    ```
-
-### Configuration
-
-You can change the model and API endpoint in `app.py` if needed:
-
-```python
-HUGGINGFACE_API_URL = "https://api-inference.huggingface.co/models/gpt2"  # Default model
-HUGGINGFACE_API_TOKEN = os.getenv("HUGGINGFACE_API_TOKEN")
-```
-
-## Usage
-
-### Run the application
-
-Start the development server:
-```bash
-uvicorn app:app --reload --host [IP_ADDRESS]
-```
-
-Open your browser and go to:
-[http://localhost:8000](http://localhost:8000)
-
-### Usage in Production
-
-For production deployment, use a production-ready WSGI server like Gunicorn:
-```bash
-gunicorn app:app --workers 4 --bind [IP_ADDRESS]
-```
-
-## Project Structure
-
-```
-chatbot-using-hugging-face-api/
-├── app.py                # Main FastAPI application
-├── requirements.txt      # Project dependencies
-├── templates/
-│   └── index.html        # Main chat interface
-├── static/
-│   └── styles.css        # CSS styles
-│   └── script.js         # JavaScript logic
-└── .env.example          # Environment variable template
-```
-
-## Technology Stack
-
-### Backend
-- **FastAPI** - High-performance Python web framework
-- **Uvicorn** - ASGI server
-- **Requests** - HTTP library for API calls
-
-### Frontend
-- **HTML5** - Semantic structure
-- **CSS3** - Modern styling and animations
-- **Vanilla JavaScript** - Client-side logic and API integration
-
-### AI/ML
-- **Hugging Face Inference API** - Text generation
-- **GPT-2 Model** - Default language model (customizable)
-
-## Troubleshooting
-
-### CORS errors
-If you encounter CORS issues:
-```python
-app = FastAPI()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins (not recommended for production)
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-```
-
-### API token not found
-Ensure you have a `.env` file with:
-```env
-HUGGINGFACE_API_TOKEN=your_token
-```
-
-### Slow responses
-- The first response may be slow as the model loads
-- Check your internet connection speed
-- Hugging Face API rate limits may apply
-
-### Model not found
-Verify the model name in `app.py` is correct and available:
-```python
-HUGGINGFACE_API_URL = "https://api-inference.huggingface.co/models/your-model"
-```
-
-## Customization
-
-### Change model
-To use a different Hugging Face model, update the `HUGGINGFACE_API_URL` in `app.py`:
-```python
-HUGGINGFACE_API_URL = "https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium"
-```
-
-### Add new features
-- **Save chat history**: Store messages in a database or file
-- **User authentication**: Add user accounts and login system
-- **File upload**: Process PDFs or other documents
-- **Multi-turn conversation**: Maintain context across multiple messages
-- **Streaming responses**: Use streaming API for faster response display
-
-## Contributing
-
-Contributions are welcome! Feel free to open an issue or submit a pull request.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- [Hugging Face](https://huggingface.co/) - For the Inference API and models
-- [FastAPI](https://fastapi.tiangolo.com/) - For the web framework
-- [Tailwind CSS](https://tailwindcss.com/) - For the utility-first CSS framework
-- [Heroicons](https://heroicons.com/) - For UI icons
-
-## Support
-
-If you encounter any issues or have questions, please:
-1. Check the troubleshooting section above
-2. Review the [Hugging Face API documentation](https://huggingface.co/docs/api-inference/)
-3. Open an issue in the repository
-4. Contact the maintainer at [your-email]
+   The backend will start at `http://127.0.0.1:8000`.
 
 ---
 
-**Made with ❤️ for AI-powered conversations**
+### 2. Frontend Setup (Next.js)
+
+1. Open a new terminal and navigate to the frontend folder:
+   ```bash
+   cd frontend
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Run the Next.js development server:
+   ```bash
+   npm run dev
+   ```
+   The frontend will start at `http://localhost:3000`.
+
+---
+
+## Development Integration
+
+During development, any calls to `/api/*` from the Next.js client are proxied to the FastAPI server at `http://127.0.0.1:8000/api/*` via Next.js `rewrites` configured in `next.config.ts`. This avoids CORS errors and matches production-grade setups.
+
+- Settings (Hugging Face Tokens and active configurations) are stored locally in the user's browser via `localStorage` and never touch server-side storage.
+- Markdown rendering, copy-to-clipboard code blocks, and event streaming are fully implemented and optimized.

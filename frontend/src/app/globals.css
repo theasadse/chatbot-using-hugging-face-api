@@ -1,3 +1,5 @@
+@import "highlight.js/styles/github-dark.css";
+
 /* Root styling tokens */
 :root {
     --bg-dark: #08090f;
@@ -28,7 +30,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-inter), 'Inter', sans-serif;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
@@ -42,7 +44,7 @@ body, html {
 }
 
 h1, h2, h3, h4, .logo-text {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-outfit), 'Outfit', sans-serif;
     font-weight: 600;
 }
 
@@ -128,7 +130,7 @@ h1, h2, h3, h4, .logo-text {
     box-shadow: 0 4px 12px var(--primary-glow);
 }
 
-.logo-icon i {
+.logo-icon svg {
     width: 20px;
     height: 20px;
     color: white;
@@ -167,7 +169,7 @@ h1, h2, h3, h4, .logo-text {
     transform: translateY(-1px);
 }
 
-.new-chat-btn i {
+.new-chat-btn svg {
     width: 18px;
     height: 18px;
 }
@@ -189,7 +191,7 @@ h1, h2, h3, h4, .logo-text {
     border-radius: var(--border-radius-sm);
     cursor: pointer;
     transition: var(--transition-fast);
-    group: relative;
+    position: relative;
     border: 1px solid transparent;
 }
 
@@ -210,7 +212,7 @@ h1, h2, h3, h4, .logo-text {
     overflow: hidden;
 }
 
-.history-item-content i {
+.history-item-content svg {
     width: 16px;
     height: 16px;
     color: var(--text-muted);
@@ -247,7 +249,7 @@ h1, h2, h3, h4, .logo-text {
     color: #ef4444;
 }
 
-.delete-chat-btn i {
+.delete-chat-btn svg {
     width: 14px;
     height: 14px;
 }
@@ -277,7 +279,7 @@ h1, h2, h3, h4, .logo-text {
     color: var(--text-main);
 }
 
-.sidebar-action-btn i {
+.sidebar-action-btn svg {
     width: 18px;
     height: 18px;
 }
@@ -375,7 +377,7 @@ h1, h2, h3, h4, .logo-text {
     transform: translateY(-1px);
 }
 
-.icon-btn i {
+.icon-btn svg {
     width: 18px;
     height: 18px;
 }
@@ -404,7 +406,7 @@ h1, h2, h3, h4, .logo-text {
     box-shadow: 0 8px 24px rgba(99, 102, 241, 0.25);
 }
 
-.welcome-icon i {
+.welcome-icon svg {
     width: 32px;
     height: 32px;
     color: white;
@@ -447,7 +449,7 @@ h1, h2, h3, h4, .logo-text {
     transform: translateY(-2px);
 }
 
-.suggestion-card i {
+.suggestion-card svg {
     width: 24px;
     height: 24px;
     color: var(--primary);
@@ -518,7 +520,7 @@ h1, h2, h3, h4, .logo-text {
     box-shadow: 0 4px 12px var(--primary-glow);
 }
 
-.message-avatar i {
+.message-avatar svg {
     width: 18px;
     height: 18px;
 }
@@ -555,7 +557,26 @@ h1, h2, h3, h4, .logo-text {
     border-radius: 4px;
     padding: 2px 6px;
     font-size: 0.9em;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: var(--font-geist-mono), 'Courier New', Courier, monospace;
+}
+
+.message-bubble blockquote {
+    border-left: 3px solid rgba(99, 102, 241, 0.45);
+    background: rgba(255, 255, 255, 0.02);
+    padding: 10px 16px;
+    margin: 12px 0;
+    border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.95em;
+}
+
+.message-bubble blockquote p {
+    margin-bottom: 8px;
+}
+
+.message-bubble blockquote p:last-child {
+    margin-bottom: 0;
 }
 
 /* Premium Code Block Container styling */
@@ -608,7 +629,7 @@ h1, h2, h3, h4, .logo-text {
     border-color: rgba(255, 255, 255, 0.15);
 }
 
-.copy-code-btn i {
+.copy-code-btn svg {
     width: 12px;
     height: 12px;
 }
@@ -624,7 +645,7 @@ h1, h2, h3, h4, .logo-text {
     background: transparent;
     padding: 0;
     font-size: 13.5px;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: var(--font-geist-mono), 'Courier New', Courier, monospace;
     line-height: 1.5;
 }
 
@@ -725,7 +746,7 @@ h1, h2, h3, h4, .logo-text {
     cursor: not-allowed;
 }
 
-.send-btn i {
+.send-btn svg {
     width: 18px;
     height: 18px;
 }
@@ -802,7 +823,7 @@ h1, h2, h3, h4, .logo-text {
     color: var(--text-main);
 }
 
-.close-btn i {
+.close-btn svg {
     width: 20px;
     height: 20px;
 }
@@ -871,7 +892,7 @@ h1, h2, h3, h4, .logo-text {
     color: var(--text-main);
 }
 
-.toggle-password i {
+.toggle-password svg {
     width: 16px;
     height: 16px;
 }

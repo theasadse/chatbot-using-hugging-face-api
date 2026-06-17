@@ -2,8 +2,7 @@ import os
 from typing import List, Dict, Optional
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from huggingface_hub import InferenceClient
 from dotenv import load_dotenv
@@ -11,9 +10,9 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
-app = FastAPI(title="Hugging Face AI Chatbot")
+app = FastAPI(title="Hugging Face AI Chatbot API")
 
-# CORS middleware to allow local testing if needed
+# CORS middleware to allow local and frontend testing
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -31,6 +30,16 @@ class ChatRequest(BaseModel):
     model: str
     temperature: Optional[float] = 0.7
     max_tokens: Optional[int] = 1024
+
+@app.get("/")
+async def root():
+    return {
+        "status": "online",
+        "service": "Hugging Face AI Chatbot Proxy API",
+        "endpoints": {
+            "chat": "/api/chat"
+        }
+    }
 
 @app.post("/api/chat")
 async def chat(request: ChatRequest, authorization: Optional[str] = Header(None)):
@@ -65,9 +74,31 @@ async def chat(request: ChatRequest, authorization: Optional[str] = Header(None)
                     temperature=request.temperature,
                     stream=True
                 )
+                has_reasoning = False
+                started_content = False
                 for chunk in response_stream:
-                    content = chunk.choices[0].delta.content
+                    if not chunk.choices:
+                        continue
+                    choice = chunk.choices[0]
+                    delta = getattr(choice, "delta", None)
+                    if not delta:
+                        continue
+                    
+                    # Support reasoning_content if it is present
+                    reasoning = getattr(delta, "reasoning_content", None) or getattr(delta, "reasoning", None)
+                    if reasoning:
+                        if not has_reasoning:
+                            has_reasoning = True
+                            yield f"data: {json.dumps({'content': '> **Thinking Process:**\n> '})}\n\n"
+                        formatted_reasoning = reasoning.replace("\n", "\n> ")
+                        yield f"data: {json.dumps({'content': formatted_reasoning})}\n\n"
+                        continue
+                    
+                    content = getattr(delta, "content", None)
                     if content:
+                        if has_reasoning and not started_content:
+                            started_content = True
+                            yield f"data: {json.dumps({'content': '\n\n'})}\n\n"
                         yield f"data: {json.dumps({'content': content})}\n\n"
             except Exception as e:
                 error_msg = str(e)
@@ -85,14 +116,3 @@ async def chat(request: ChatRequest, authorization: Optional[str] = Header(None)
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to start stream: {str(e)}")
-
-# Serve frontend static files
-# Make sure the static directory exists
-os.makedirs("static", exist_ok=True)
-
-# Mount static directory for JS/CSS assets
-app.mount("/static", StaticFiles(directory="static"), name="static")
-
-@app.get("/")
-async def read_index():
-    return FileResponse("static/index.html")
